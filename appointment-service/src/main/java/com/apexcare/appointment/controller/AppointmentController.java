@@ -49,4 +49,13 @@ public class AppointmentController {
         appointmentService.cancelAppointment(id);
         return ResponseEntity.ok("Appointment cancelled with id: " + id);
     }
+
+    // ==========================================
+    // NEW FEATURE: ADD MEDICAL NOTES ENDPOINT
+    // ==========================================
+    @PutMapping("/{id}/notes")
+    public ResponseEntity<Appointment> addNotes(@PathVariable Long id, @RequestParam String notes) {
+        Appointment updated = appointmentService.addMedicalNotes(id, notes);
+        return ResponseEntity.ok(updated);
+    }
 }

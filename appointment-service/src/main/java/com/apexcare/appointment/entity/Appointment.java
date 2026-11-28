@@ -21,6 +21,10 @@ public class Appointment {
     @NotNull(message = "Appointment date/time is required")
     private LocalDateTime appointmentDate;
 
+    // NEW FEATURE FIELD: Medical Notes
+    @Column(columnDefinition = "TEXT") 
+    private String medicalNotes;
+
     public Appointment() {}
 
     public Appointment(Long appointmentId, Long patientId, String doctorName, LocalDateTime appointmentDate) {
@@ -41,4 +45,8 @@ public class Appointment {
 
     public LocalDateTime getAppointmentDate() { return appointmentDate; }
     public void setAppointmentDate(LocalDateTime appointmentDate) { this.appointmentDate = appointmentDate; }
+
+    // NEW FEATURE GETTER AND SETTER
+    public String getMedicalNotes() { return medicalNotes; }
+    public void setMedicalNotes(String medicalNotes) { this.medicalNotes = medicalNotes; }
 }

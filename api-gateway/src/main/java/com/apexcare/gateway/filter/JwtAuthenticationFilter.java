@@ -28,9 +28,10 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
+        String path = request.getURI().getPath();
 
         // 1. Skip auth for public endpoints (login/register)
-        if (request.getURI().getPath().contains("/api/auth/")) {
+        if (path.contains("/api/auth/")) {
             return chain.filter(exchange);
         }
 
@@ -58,13 +59,30 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
             String role = claims.get("role", String.class);
             String username = claims.getSubject();
 
-            // 4. ROLE-BASED ACCESS CONTROL (RBAC)
-            // Block DELETE requests unless the user is an ADMIN
+            // ==========================================
+            // 4. ROLE-BASED ACCESS CONTROL (RBAC) RULES
+            // ==========================================
+
+            // RULE A: Only DOCTOR can add Medical Notes
+            if (path.startsWith("/api/appointments") && path.endsWith("/notes") && request.getMethod() == HttpMethod.PUT) {
+                if (!"DOCTOR".equals(role)) {
+                    return onError(exchange, "Access Denied: Only DOCTOR can add medical notes", HttpStatus.FORBIDDEN);
+                }
+            }
+
+            // RULE B: Only ADMIN can DELETE records
             if (request.getMethod() == HttpMethod.DELETE && !"ADMIN".equals(role)) {
                 return onError(exchange, "Access Denied: Only ADMIN can delete records", HttpStatus.FORBIDDEN);
             }
 
-            // 5. Attach user info to headers for downstream services (optional but good practice)
+            // RULE C: Only ADMIN or RECEPTIONIST can create bills
+            if (path.startsWith("/api/bills") && request.getMethod() == HttpMethod.POST) {
+                if (!"ADMIN".equals(role) && !"RECEPTIONIST".equals(role)) {
+                    return onError(exchange, "Access Denied: Only ADMIN or RECEPTIONIST can generate bills", HttpStatus.FORBIDDEN);
+                }
+            }
+
+            // 5. Attach user info to headers for downstream services
             exchange.getRequest().mutate()
                     .header("X-User-Role", role)
                     .header("X-User-Name", username)

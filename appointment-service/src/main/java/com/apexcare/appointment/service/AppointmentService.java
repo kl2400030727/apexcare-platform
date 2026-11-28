@@ -70,4 +70,15 @@ public class AppointmentService {
         }
         appointmentRepository.deleteById(id);
     }
+
+    // ==========================================
+    // NEW FEATURE: ADD MEDICAL NOTES
+    // ==========================================
+    public Appointment addMedicalNotes(Long id, String notes) {
+        Appointment existing = appointmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Appointment not found with id: " + id));
+
+        existing.setMedicalNotes(notes);
+        return appointmentRepository.save(existing);
+    }
 }
