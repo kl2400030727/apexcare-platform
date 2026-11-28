@@ -1,3 +1,6 @@
+## 🚀 Live Cloud Deployment
+You can access the live deployed Eureka Server here: https://href-generous-convention-tokyo.trycloudflare.com
+
 \# ApexCare Healthcare Operations Platform
 
 
