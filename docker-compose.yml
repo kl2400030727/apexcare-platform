@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  # 1. Database
+  mysql-db:
+    image: mysql:8.0
+    container_name: apexcare-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 10
+
+  # 2. Eureka Server
+  eureka-server:
+    build: ./eureka-server
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    restart: always
+
+  # 3. API Gateway
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8090:8090"
+    depends_on:
+      - eureka-server
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+
+  # 4. Auth Service
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    ports:
+      - "8089:8089"
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+
+  # 5. Patient Service
+  patient-service:
+    build: ./patient-service
+    container_name: patient-service
+    ports:
+      - "8086:8086"
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+
+  # 6. Appointment Service
+  appointment-service:
+    build: ./appointment-service
+    container_name: appointment-service
+    ports:
+      - "8087:8087"
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+
+  # 7. Billing Service
+  billing-service:
+    build: ./billing-service
+    container_name: billing-service
+    ports:
+      - "8088:8088"
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+
+volumes:
+  mysql-data:
